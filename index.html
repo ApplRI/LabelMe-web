@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabelMe</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="brand/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=50">
+  <!-- CDN scriptleri SRI (Subresource Integrity) ile sabitlendi — CDN ele geçirilse
+       bile değiştirilmiş kod çalışmaz. Chart.js artık sürüm-pinli (4.4.1, cdnjs). -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+          integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+          integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+          integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+          integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- BASLIK CUBUGU -->
+    <div id="tb">
+      <div class="tbs">
+        <img src="https://www.hilab.yildiz.edu.tr/wp-content/uploads/2025/08/logo.png" alt="HiLab Logo" style="height: 24px; margin-right: 8px; object-fit: contain;">
+        <span class="aname">LabelMe</span>
+        <span id="proj-name-badge"
+          style="font-size:12px;color:var(--lbl3);margin-right:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">(Proje
+          Seçilmedi)</span>
+
+        <button class="mnu" id="m-proj" onclick="tmenu('m-proj')">Proje
+          <div class="dd" id="dd-proj">
+            <div class="ddi" onclick="Project.openModal()"><span class="ddic"></span>Proje Aç<span
+                class="ddk">Ctrl+Shift+P</span></div>
+            <div class="ddi" onclick="Project.openLocalFolder()"><span class="ddic"></span>Lokal Klasör Seç</div>
+            <div class="ddi" onclick="Project.refreshProject()"><span class="ddic"></span>Projeyi Yenile<span
+                class="ddk">Ctrl+Shift+R</span></div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="Project.saveProject()"><span class="ddic"></span>Projeyi Kaydet<span
+                class="ddk">Ctrl+S</span></div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="newProject()"><span class="ddic"></span>Yeni Proje</div>
+          </div>
+        </button>
+
+        <button class="mnu" id="m-file" onclick="tmenu('m-file')">Dosya
+          <div class="dd" id="dd-file">
+            <div class="ddi" onclick="ofi()"><span class="ddic">&#9654;</span>Görsel Ekle<span
+                class="ddk">Ctrl+O</span></div>
+            <div class="ddi" onclick="odi()"><span class="ddic">&#9654;</span>Klasör Ekle<span
+                class="ddk">Ctrl+Shift+O</span></div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="expJSON()"><span class="ddic">&#9660;</span>JSON Dışa Aktar (Mevcut Dosya)</div>
+            <div class="ddi" onclick="expJSONPerFile()"><span class="ddic"></span>Toplu JSON Dışa Aktar (ZIP)</div>
+            <div class="ddi" onclick="expYOLO()"><span class="ddic">&#9660;</span>YOLO Formatı (.txt)</div>
+            <div class="ddi" onclick="exportCrops()"><span class="ddic"></span>Kırpmaları Dışa Aktar (ZIP)</div>
+            <div class="ddi" onclick="exportClassificationCrops()"><span class="ddic"></span>Sınıflandırma Kırpımları (Mevcut Görüntü)</div>
+            <div class="ddi" onclick="exportExcel()"><span class="ddic"></span>Excel Dışa Aktar (.xlsx)</div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="loadAnnotationFromFile()"><span class="ddic"></span>Dosyadan Anotasyon Yükle
+            </div>
+            <div class="ddi" onclick="openLoadLabelsDialog()"><span class="ddic"></span>Toplu Etiket Yükle</div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="saveAllFiles()"><span class="ddic"></span>Tümünü Kaydet<span
+                class="ddk">Ctrl+Shift+S</span></div>
+            <div class="ddi" onclick="openSaveSettingsDialog()"><span class="ddic"></span>Kayıt Ayarları</div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="togAutoSave()"><span class="ddic" id="ic-autosave"
+                style="opacity:0">&#10003;</span>Otomatik Kaydet</div>
+            <div class="ddi" onclick="togSaveData()"><span class="ddic" id="ic-savedata"
+                style="opacity:0">&#10003;</span>Görüntü Verisiyle Kaydet</div>
+          </div>
+        </button>
+
+        <button class="mnu" id="m-edit" onclick="tmenu('m-edit')">Düzenle
+          <div class="dd" id="dd-edit">
+            <div class="ddi" onclick="undo()"><span class="ddic">&#8617;</span>Geri Al<span class="ddk">Ctrl+Z</span>
+            </div>
+            <div class="ddi" onclick="redo()"><span class="ddic">&#8618;</span>İleri Al<span class="ddk">Ctrl+Shift+Z</span>
+            </div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="copyS()"><span class="ddic">&#8889;</span>Kopyala<span class="ddk">Ctrl+C</span>
+            </div>
+            <div class="ddi" onclick="pasteS()"><span class="ddic">&#8984;</span>Yapıştır<span class="ddk">Ctrl+V</span>
+            </div>
+            <div class="ddi" onclick="dupS()"><span class="ddic">&#8718;</span>Çoğalt<span class="ddk">Ctrl+D</span>
+            </div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="editSelLbl()"><span class="ddic"></span>Etiketi Düzenle<span
+                class="ddk">E</span></div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="delSel()"><span class="ddic"></span>Sil<span class="ddk">Del</span></div>
+            <div class="ddi danger" onclick="delAll()"><span class="ddic">&#8855;</span>Tümünü Sil</div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="togKeepPrev()"><span class="ddic" id="ic-keepprev"
+                style="opacity:0">&#10003;</span>Önceki Etiketleri Koru<span class="ddk">Ctrl+P</span></div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="fillGapVideo()"><span class="ddic"></span>Video Boşluklarını Doldur</div>
+          </div>
+        </button>
+
+        <button class="mnu" id="m-view" onclick="tmenu('m-view')">Görünüm
+          <div class="dd" id="dd-view">
+            <div class="ddi" onclick="zIn()"><span class="ddic">+</span>Yakınlaştır<span class="ddk">Ctrl++</span></div>
+            <div class="ddi" onclick="zOut()"><span class="ddic">-</span>Uzaklaştır<span class="ddk">Ctrl+-</span></div>
+            <div class="ddi" onclick="zoomOrg()"><span class="ddic"></span>Orijinal Boyut (%100)<span class="ddk">Ctrl+0</span></div>
+            <div class="ddi" onclick="fitWidth()"><span class="ddic"></span>Genişliğe Sığdır<span class="ddk">Ctrl+Shift+F</span></div>
+            <div class="ddi" onclick="fitW()"><span class="ddic"><svg width="13" height="13" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg></span>Sığdır<span class="ddk">F</span></div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="showAll()"><span class="ddic"></span>Tümünü Göster</div>
+            <div class="ddi" onclick="hideAll()"><span class="ddic"></span>Tümünü Gizle</div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="showKS()"><span class="ddic">&#9000;</span>Klavye Kısayolları<span
+                class="ddk">?</span></div>
+            <div class="dds"></div>
+            <div class="ddi" onclick="togKeepZoom()"><span class="ddic" id="ic-keepzoom"
+                style="opacity:0">&#10003;</span>Yakınlaştırmayı Koru</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="tb-r">
+        <div id="user-info"
+          style="display:none; align-items:center; gap:8px; margin-right:12px; font-size:12px; color:var(--lbl2)">
+          <span id="user-name-display" style="font-weight:600">User</span>
+          <span id="app-version" class="ver-badge" title="Uygulama sürümü"></span>
+          <button id="btn-admin-add-user" onclick="Auth.openCreateUserModal()" class="ai-btn sec admin-only-btn"
+            style="display:none; padding:2px 6px; font-size:10px; background:var(--green-dim); color:var(--green)">+
+            Kullanıcı Ekle</button>
+          <button id="btn-admin-users" onclick="Auth.openUsersModal()" class="ai-btn sec admin-only-btn"
+            style="display:none; padding:2px 6px; font-size:10px" title="Kullanıcı listesi ve parola yenileme">Kullanıcılar</button>
+          <button onclick="Auth.openPasswordModal()" class="ai-btn sec" style="padding:2px 6px; font-size:10px"
+            title="Kendi parolanızı değiştirin">Parola</button>
+          <button onclick="Auth.logout()" class="ai-btn sec" style="padding:2px 6px; font-size:10px">Çıkış</button>
+        </div>
+        <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Tema değiştir">Tema</button>
+        <div class="sbadge" id="sbadge">
+          <div class="dot"></div><span id="savetxt">Kaydedildi</span>
+        </div>
+        <span id="imgcnt" style="font-size:11px;font-family:var(--mono);color:var(--lbl3)">-</span>
+      </div>
+    </div>
+
+    <!-- ANA ICERIK -->
+    <div id="main">
+
+      <!-- SOL ARAC CUBUGU -->
+      <div id="tlbar">
+        <div class="tlg">
+          <button class="tl" id="tl-select" onclick="setTool('select')" data-tip="Seç  V">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 3l14 9-7 1-4 6-3-16z" />
+            </svg>
+          </button>
+          <button class="tl" id="tl-direct" onclick="setTool('direct')" data-tip="Nokta Seç  A">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 3l14 9-7 1-4 6-3-16z" />
+              <circle cx="12" cy="13" r="2.5" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+        </div>
+        <div class="tldiv"></div>
+        <div class="tlg">
+          <button class="tl active" id="tl-polygon" onclick="setTool('polygon')" data-tip="Poligon  P">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="12,3 21,9 18,20 6,20 3,9" />
+            </svg>
+          </button>
+          <button class="tl" id="tl-rectangle" onclick="setTool('rectangle')" data-tip="Dikdörtgen  R">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="6" width="18" height="13" rx="1.5" />
+            </svg>
+          </button>
+          <button class="tl" id="tl-circle" onclick="setTool('circle')" data-tip="Daire  C">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+            </svg>
+          </button>
+          <button class="tl" id="tl-line" onclick="setTool('line')" data-tip="Çizgi  L">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="20" x2="20" y2="4" />
+            </svg>
+          </button>
+          <button class="tl" id="tl-linestrip" onclick="setTool('linestrip')" data-tip="Sürekli Çizgi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="4,20 10,12 16,16 22,4" />
+            </svg>
+          </button>
+          <button class="tl" id="tl-point" onclick="setTool('point')" data-tip="Nokta  .">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="12" r="3.5" />
+            </svg>
+          </button>
+          <button class="tl" id="tl-box" onclick="setTool('box')" data-tip="Sabit Kutu  B">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="6" width="18" height="13" rx="1.5" stroke-dasharray="4 2" />
+            </svg>
+          </button>
+        </div>
+        <div class="tldiv"></div>
+        <div class="tlg">
+          <button class="tl" id="tl-fill" onclick="togFill()" data-tip="Dolgu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="12,3 21,9 18,20 6,20 3,9" fill="currentColor" opacity="0.4" />
+              <polygon points="12,3 21,9 18,20 6,20 3,9" />
+            </svg>
+          </button>
+        </div>
+        <div class="tldiv"></div>
+        <div class="tlg">
+          <button class="tl" onclick="prevImg()" data-tip="Önceki  A">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15,18 9,12 15,6" />
+            </svg>
+          </button>
+          <button class="tl" id="pl-btn" title="Oynat  Space" style="color:var(--green)">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5,3 19,12 5,21" />
+            </svg>
+          </button>
+          <button class="tl" onclick="nextImg()" data-tip="Sonraki  D">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9,18 15,12 9,6" />
+            </svg>
+          </button>
+          <button class="tl" id="pl-loop" title="Döngü: AÇIK" style="font-size:10px; opacity:0.7">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="17,1 21,5 17,9" />
+              <path d="M3,11V9a4,4,0,0,1,4-4H21" />
+              <polyline points="7,23 3,19 7,15" />
+              <path d="M21,13v2a4,4,0,0,1-4,4H3" />
+            </svg>
+          </button>
+        </div>
+        <div style="flex:1"></div>
+        <div class="tlg">
+          <button class="tl" onclick="saveLbls()" data-tip="Kaydet  Ctrl+S" style="color:var(--green)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17,21 17,13 7,13 7,21" />
+              <polyline points="7,3 7,8 15,8" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- SOL KENAR: dosya listesi -->
+      <div id="sl">
+        <div class="phd">
+          <span class="phdtitle">Dosyalar</span>
+          <div class="phda">
+            <button class="ibtn" onclick="ofi()" title="Görüntü ekle (önce proje açılmalı)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <button class="ibtn" onclick="odi()" title="Klasör aç (önce proje açılmalı)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg>
+            </button>
+            <button class="ibtn" onclick="openExtractFramesDialog()" title="Video kare çıkar">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5,3 19,12 5,21" />
+              </svg>
+            </button>
+            <button class="ibtn" id="btn-fileedit" onclick="toggleFileListEdit()" title="Toplu düzenle">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 11 12 14 22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="sw"><input class="sf" id="fsearch" placeholder="Ara" oninput="filtF(this.value)"></div>
+        <div id="flist">
+          <div class="empty">Dosya yüklenmedi.<br>+ ile görüntü ekleyin.</div>
+        </div>
+      </div>
+
+      <!-- Sol paneli genişlet/daralt (sürükle; çift tık: sıfırla) -->
+      <div class="resizer" id="resize-left" title="Sürükle: genişlet/daralt · Çift tık: sıfırla"></div>
+
+      <!-- KANVİ ALANI -->
+      <div id="ca">
+        <!-- (Üst araç çubuğu kaldırıldı — tüm çizim araçları soldaki #tlbar'da. -->
+        <div id="cw" ondragover="event.preventDefault()" ondrop="mDrop(event)" oncontextmenu="return false"
+          ondblclick="mDbl(event)">
+          <!-- Tek katmanlı canvas — hem resim hem şekiller buraya çiziliyor -->
+          <canvas id="ci"></canvas>
+
+          <!-- Bos durum gorunumu -->
+          <div id="es">
+            <!-- İmza: motilite yörüngesi (VCL eğrisel yol + VAP ortalama + VSL düz) -->
+            <svg class="es-art" viewBox="0 0 230 110" aria-hidden="true">
+              <line class="grid" x1="0" y1="92" x2="230" y2="92" />
+              <path class="vsl" d="M16 80 L214 50" />
+              <path class="vap" d="M16 79 C 60 64 120 54 214 52" />
+              <path class="vcl" d="M16 80 C 30 44 42 96 58 62 S 90 30 104 66 S 138 40 156 60 S 188 78 214 50" />
+              <circle class="cell" r="3.2" />
+            </svg>
+            <div class="esic" id="es-icon"></div>
+            <div class="estitle" id="es-title">Sperm analizine başla</div>
+            <div class="essub" id="es-sub">Bir analiz açın, sonra sağdaki <b>Analiz</b> panelinden mikroskop videosunu yükleyip hareket sonuçlarını görün.</div>
+            <div class="esact">
+              <button class="btnp" onclick="Project.openModal()">Analiz Aç / Oluştur</button>
+              <button class="btnp" id="es-refresh-btn" style="display:none;margin-top:8px"
+                onclick="Project.refreshProject()">Görselleri Yenile</button>
+            </div>
+          </div>
+
+          <!-- Etiket Seç popover (kanviye sabitlenmiş) -->
+          <div id="lpop">
+            <div class="poptitle">
+              Etiket Seç
+              <span class="shpill" id="pshtype">polygon</span>
+            </div>
+            <div class="poppre" id="ppresets"></div>
+            <input class="popinp" id="pinp" placeholder="Yeni etiket girin" autocomplete="off" list="pop-lbl-list">
+            <datalist id="pop-lbl-list"></datalist>
+            <div class="pop-row">
+              <label>Group ID</label>
+              <input id="pop-gid" type="number" min="0" placeholder="(opsiyonel)" style="width:90px">
+            </div>
+            <div class="pop-row">
+              <label>Açıklama</label>
+              <input id="pop-desc" type="text" placeholder="(opsiyonel)" style="flex:1">
+            </div>
+            <div class="popact">
+              <button class="popc" onclick="cancelLbl()">Iptal</button>
+              <button class="popok" onclick="confirmLbl()">Tamam</button>
+            </div>
+          </div>
+
+          <div id="cpill">- , -</div>
+          <div id="dhint" class="hidden"></div>
+
+          <!-- Zoom kontrolü — canvas alt-sağ, sabit -->
+          <div id="zoomctl">
+            <button onclick="zOut()" title="Uzaklaştır">−</button>
+            <span id="zpct">100%</span>
+            <button onclick="zIn()" title="Yakınlaştır">+</button>
+            <button onclick="zoomOrg()" title="Orijinal Boyut (Ctrl+0)">1:1</button>
+            <button onclick="fitWidth()" title="Genişliğe Sığdır (Ctrl+Shift+F)">↔</button>
+            <button onclick="fitW()" title="Pencereye sığdır (F)">⤢</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ paneli genişlet/daralt (sürükle; çift tık: sıfırla) -->
+      <div class="resizer" id="resize-right" title="Sürükle: genişlet/daralt · Çift tık: sıfırla"></div>
+
+      <!-- SAG KENAR: paneller -->
+      <div id="sr">
+        <div class="segc" role="tablist" aria-label="Panel sekmeleri">
+          <button class="segb active" role="tab" aria-selected="true" onclick="stab('analiz')">Analiz</button>
+          <button class="segb expert-only" role="tab" aria-selected="false" onclick="stab('shapes')">Şekiller</button>
+          <button class="segb expert-only" role="tab" aria-selected="false" onclick="stab('flags')">Bayraklar</button>
+          <button class="segb expert-only" role="tab" aria-selected="false" onclick="stab('classes')">Etiketler</button>
+          <button class="segb expert-only" role="tab" aria-selected="false" onclick="stab('inspector')">Detay</button>
+          <button class="segb expert-only admin-only" role="tab" aria-selected="false" onclick="stab('ai')" title="Yalnız yönetici hesapları">AI</button>
+        </div>
+
+        <!-- SEKME: Analiz (doktor görünümü — varsayılan) -->
+        <div class="tabc active" id="tab-analiz">
+          <div class="dx-flow">
+            <!-- Videolar arası hızlı geçiş (≥2 video olunca görünür) -->
+            <div id="dx-video-switch" style="display:none"></div>
+
+            <!-- DOSYA: video / görüntü yükle -->
+            <div class="dx-step" id="dx-step-upload">
+              <div class="dx-step-h"><span class="dx-num">0</span> Video veya Görüntü Yükle</div>
+              <div class="dx-hint">Analiz edilecek mikroskop videosunu (otomatik karelere ayrılır), kare klasörünü veya görüntüleri ekleyin.</div>
+              <button class="dx-btn" onclick="ofi()">Dosya Ekle</button>
+              <div class="dx-status" id="dx-files-status">Henüz dosya yok</div>
+            </div>
+
+            <!-- Kullanılan modeller (sunucuda kayıtlı varsayılanlar) -->
+            <div class="dx-config">
+              <div class="dx-mode" id="dx-mode-label">Önce dosya yükleyin</div>
+              <div class="dx-config-summary" id="dx-config-summary">Analiz varsayılanları yükleniyor…</div>
+              <div class="dx-hint" style="margin:6px 0 0">Modeller ve parametreler <b>Uzman Modu → AI → Analiz Varsayılanları</b> bölümünden ayarlanır ve sunucuda saklanır.</div>
+            </div>
+
+            <!-- Kapsam: mevcut görüntü / tüm dosyalar (görüntü analizleri için) -->
+            <div class="dx-scope" role="radiogroup" aria-label="Kapsam">
+              <span class="dx-scope-lbl">Uygula:</span>
+              <label><input type="radio" name="dx-scope" value="all" checked> Tüm dosya listesi</label>
+              <label><input type="radio" name="dx-scope" value="current"> Mevcut görüntü</label>
+            </div>
+
+            <!-- 1) VİDEO / HAREKET -->
+            <div class="dx-step">
+              <div class="dx-step-h"><span class="dx-num">1</span> Video / Hareket Analizi</div>
+              <div class="dx-hint">Video karelerinde nesneler tespit edilir ve kareler arasında takip edilir; hız (VCL/VSL/VAP), salınım (ALH/BCF) ve WHO hareketlilik sınıfı hesaplanır. Aktif videonun tüm kareleri kullanılır.</div>
+              <button class="dx-btn" id="dx-video-btn" onclick="Analysis.video()">Tespit + Takip (Hareket Analizi)</button>
+              <div class="dx-btn-row">
+                <button class="dx-btn dx-btn-sec" onclick="toggleFullTrajectories()">Yörüngeleri Göster / Gizle</button>
+                <button class="dx-btn dx-btn-sec" onclick="ofi()" title="Önceden hazırlanmış takip/etiket JSON dosyasını içe aktar">Takip JSON'u İçe Aktar</button>
+              </div>
+            </div>
+
+            <!-- 2) GÖRÜNTÜ: TESPİT & SINIFLANDIRMA -->
+            <div class="dx-step">
+              <div class="dx-step-h"><span class="dx-num">2</span> Görüntü / Tek Kare: Tespit &amp; Sınıflandırma</div>
+              <div class="dx-hint">İki aşamalı: nesneler tespit edilir, yalnız tespit edilen bölgeler sınıflandırılır. Tek aşamalı: bölge seçmeden tüm görüntü sınıflandırılır ya da yalnız tespit yapılır.</div>
+              <button class="dx-btn" onclick="Analysis.detectClassify()">Tespit + Sınıflandırma</button>
+              <div class="dx-btn-row">
+                <button class="dx-btn dx-btn-sec" onclick="Analysis.detectOnly()">Sadece Tespit</button>
+                <button class="dx-btn dx-btn-sec" onclick="Analysis.classifyOnly()">Sadece Sınıflandırma</button>
+              </div>
+            </div>
+
+            <!-- 3) GÖRÜNTÜ: SEGMENTASYON -->
+            <div class="dx-step">
+              <div class="dx-step-h"><span class="dx-num">3</span> Görüntü / Tek Kare: Segmentasyon</div>
+              <div class="dx-hint">Nesne sınırları piksel düzeyinde çıkarılır (U-Net). İki aşamalı seçenekte her segment ayrıca sınıflandırılır.</div>
+              <button class="dx-btn dx-btn-purple" onclick="Analysis.segClassify()">Segmentasyon + Sınıflandırma</button>
+              <button class="dx-btn dx-btn-sec" onclick="Analysis.segOnly()">Sadece Segmentasyon</button>
+            </div>
+
+            <div class="dx-status" id="dx-analyze-status"></div>
+
+            <!-- HAREKET SONUÇLARI (takip sonrası görünür) -->
+            <div class="dx-step" id="dx-step-results" style="display:none">
+              <div class="dx-step-h"><span class="dx-num">≡</span> Hareket Sonuçları</div>
+              <div class="who-legend" title="WHO motilite sınıfları">
+                <span class="who-item"><span class="who-dot" style="background:var(--grade-a)"></span><span class="who-key">A</span> Hızlı ilerleyen</span>
+                <span class="who-item"><span class="who-dot" style="background:var(--grade-b)"></span><span class="who-key">B</span> Yavaş ilerleyen</span>
+                <span class="who-item"><span class="who-dot" style="background:var(--grade-c)"></span><span class="who-key">C</span> Yerinde hareketli</span>
+                <span class="who-item"><span class="who-dot" style="background:var(--grade-d)"></span><span class="who-key">D</span> Hareketsiz</span>
+              </div>
+              <div id="metrics-table"><div class="dx-status">Analiz sonrası burada görünür</div></div>
+            </div>
+
+            <!-- 4) RAPORLAR -->
+            <div class="dx-step" id="dx-step-report">
+              <div class="dx-step-h"><span class="dx-num">4</span> Raporlar</div>
+              <div class="dx-hint">Grafikli raporlar ekranda açılır; indirmeler hasta dosyasına eklenebilir. Hareket raporu analiz edilmiş tüm videoları kapsar.</div>
+              <div class="dx-report-warn" id="dx-report-warn" style="display:none"></div>
+              <div class="dx-rep-grid">
+                <button class="dx-btn dx-btn-rep" id="dx-rep-motion" onclick="Analysis.reportMotion()">📈 Hareket / Takip (CASA) Raporu</button>
+                <button class="dx-btn dx-btn-rep" id="dx-rep-detect" onclick="Analysis.reportDetect()">🔍 Tespit Raporu</button>
+                <button class="dx-btn dx-btn-rep" id="dx-rep-morph" onclick="Analysis.reportMorph()">📊 Morfoloji Raporu</button>
+                <button class="dx-btn dx-btn-rep" id="dx-rep-seg" onclick="Analysis.reportSeg()">🧩 Segmentasyon Raporu</button>
+              </div>
+              <div class="dx-hint" style="margin:10px 0 2px">İndir</div>
+              <div class="dx-btn-row">
+                <button class="dx-btn dx-btn-sec" onclick="exportExcel()" title="Hareket analizi Excel raporu">Hareket · Excel</button>
+                <button class="dx-btn dx-btn-sec" onclick="aiExportCASA()" title="Hareket analizi CSV raporu">Hareket · CSV</button>
+              </div>
+              <div class="dx-btn-row">
+                <button class="dx-btn dx-btn-sec" onclick="exportMorphXLSX()" title="Morfoloji sınıf dağılımı Excel">Morfoloji · Excel</button>
+                <button class="dx-btn dx-btn-sec" onclick="exportMorphCSV()" title="Morfoloji sınıf dağılımı CSV">Morfoloji · CSV</button>
+                <button class="dx-btn dx-btn-sec" onclick="exportSegCSV()" title="Segmentasyon özeti CSV">Segmentasyon · CSV</button>
+              </div>
+            </div>
+
+            <!-- Uzman modu -->
+            <div class="dx-expert-bar">
+              <label class="dx-expert-toggle">
+                <input type="checkbox" id="dx-expert-chk" onchange="toggleExpertMode(this.checked)">
+                Uzman Modu (model seçimi, gelişmiş ayarlar, manuel çizim)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKME: Şekiller -->
+        <div class="tabc" id="tab-shapes">
+          <div class="phd" style="padding-top:4px">
+            <span class="phdtitle">Şekiller <span id="shcnt" style="color:var(--lbl4)">0</span></span>
+            <div class="phda">
+              <button class="ibtn" onclick="showAll()" title="Tümünü göster">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+              <button class="ibtn danger" onclick="delAll()" title="Tümünü sil">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14H6L5 6" />
+                  <path d="M10 11v6m4-6v6" />
+                  <path d="M9 6V4h6v2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="shlist">
+            <div class="empty">Henüz şekil yok.<br>Araç seçip çizmeye başlayın.</div>
+          </div>
+        </div>
+
+        <!-- SEKME: Bayraklar -->
+        <div class="tabc" id="tab-flags">
+          <div class="phd" style="padding-top:4px"><span class="phdtitle">Görüntü Bayrakları</span></div>
+          <div id="flaglist">
+            <div class="empty">Görüntü yok.</div>
+          </div>
+        </div>
+
+        <!-- SEKME: Sınıflar / Etiket Yönetimi -->
+        <div class="tabc" id="tab-classes">
+          <div class="phd" style="padding-top:4px">
+            <span class="phdtitle">Etiket Yönetimi</span>
+            <div class="phda">
+              <button class="ibtn" onclick="exportLegend()" title="Legend Dışa Aktar (.txt)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                </svg>
+              </button>
+              <button class="ibtn" onclick="importLegend()" title="Legend İçe Aktar (.txt)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                </svg>
+              </button>
+              <button class="ibtn" id="btn-add-label" onclick="openAddLabelDialog()" title="Yeni etiket ekle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <!-- Yeni etiket ekleme satırı -->
+          <div id="add-label-row" style="display:none;padding:0 10px 8px;gap:6px;align-items:center">
+            <input id="new-label-input" class="sf" style="flex:1;padding:5px 8px" placeholder="Yeni etiket adı"
+              onkeydown="if(event.key==='Enter')confirmAddLabel();if(event.key==='Escape')closeAddLabelDialog()">
+            <button class="ibtn" onclick="confirmAddLabel()" title="Ekle"
+              style="background:var(--green-dim);color:var(--green)">✓</button>
+            <button class="ibtn" onclick="closeAddLabelDialog()" title="İptal">✕</button>
+          </div>
+          <div id="cllist" style="flex:1;overflow-y:auto;padding:4px 6px"></div>
+        </div>
+
+        <!-- SEKME: Denetçi -->
+        <div class="tabc" id="tab-inspector">
+          <div id="insp">
+            <div class="empty" id="inspempty">Seçili şekil yok.<br>Bir şekle tıklayın.</div>
+            <div id="inspbody" style="display:none">
+              <div class="ig">
+                <div class="igtitle">Etiket</div>
+                <div class="ir"><input class="ifield" id="if-label" placeholder="Etiket adı"
+                    onchange="updLbl(this.value)"></div>
+                <div class="ir">
+                  <div class="ilbl">Açıklama</div>
+                  <input class="ifield" id="if-desc" placeholder="Not ekleyin" onchange="updDesc(this.value)">
+                </div>
+              </div>
+              <div class="ig">
+                <div class="igtitle">Şekil</div>
+                <div class="ir">
+                  <div class="ilbl">Tur</div><input class="ifield" id="if-type" readonly>
+                </div>
+                <div class="ir">
+                  <div class="ilbl">Sınır Kutusu</div><input class="ifield" id="if-bbox" readonly
+                    style="font-family:var(--mono);font-size:11px">
+                </div>
+                <div class="ir">
+                  <div class="ilbl">Nokta Sayısı</div><input class="ifield" id="if-pts" readonly>
+                </div>
+                <div class="ir" id="gid-row" style="display:none">
+                  <div class="ilbl">Takip ID</div><input class="ifield" id="if-gid" readonly
+                    style="font-family:var(--mono)">
+                </div>
+              </div>
+              <div class="ig">
+                <div class="igtitle">Görünüm</div>
+                <div class="icolr">
+                  <input type="color" class="icolsw" id="if-color" onchange="updColor(this.value)">
+                  <input class="ifield" id="if-colorhex" style="font-family:var(--mono);font-size:12px"
+                    onchange="updColor(this.value)">
+                </div>
+              </div>
+              <div class="ig">
+                <div class="igtitle">İşlemler</div>
+                <div style="display:flex; gap:4px; margin-bottom:8px; align-items:center">
+                  <input type="number" id="box-w" class="sf nospin" style="width:48px; padding:4px"
+                    placeholder="En" title="Genişlik (piksel)" aria-label="Genişlik (piksel)">
+                  <input type="number" id="box-h" class="sf nospin" style="width:48px; padding:4px"
+                    placeholder="Boy" title="Yükseklik (piksel)" aria-label="Yükseklik (piksel)">
+                  <button class="insp-act" style="flex:1; margin:0; font-size:11px"
+                    onclick="setBoxSizeFromInput()">Boyutu Sabitle</button>
+                </div>
+                <button class="insp-act" style="background:var(--blue-dim);color:var(--blue)"
+                  onclick="editSelLbl()">Etiketi Düzenle</button>
+                <button class="insp-act" style="background:var(--fill3);color:var(--lbl2)"
+                  onclick="dupS()">Çoğalt</button>
+                <button class="insp-act" style="background:var(--red-dim);color:var(--red)"
+                  onclick="delSel()">Sil</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKME: AI -->
+        <div class="tabc" id="tab-ai">
+          <div id="aipanel">
+            <!-- PYTHON SERVER BAGLANTISI -->
+            <div class="ai-sec" id="server-sec">
+              <div class="ai-sec-title">
+                <span class="asdot" id="server-dot" style="background:var(--fill3)"></span>Python Server Bağlantısı
+              </div>
+              <div class="ai-hint" style="margin-bottom:6px">labelme-ytu-web-py sunucu adresi (FastAPI)</div>
+              <div class="ai-model-row" style="gap:6px">
+                <input type="text" id="server-url-input"
+                  style="flex:1;background:var(--fill2);border:1px solid var(--sep);border-radius:6px;padding:5px 8px;font-size:12px;color:var(--lbl1);min-width:0"
+                  oninput="ServerAI.setServerUrl(this.value)" placeholder="Otomatik (sayfanın adresi)">
+                <button class="ai-btn sec" onclick="checkServerConn()">Bağlan</button>
+              </div>
+              <div class="ai-status" id="server-status">Bağlanılmadı</div>
+              <!-- Model Dizini Ayarı -->
+              <div style="margin-top:6px">
+                <div style="font-size:11px;color:var(--lbl3);margin-bottom:3px">Model Dizini (Models/ klasörü yolu):
+                </div>
+                <div class="ai-model-row" style="gap:6px">
+                  <input type="text" id="model-dir-input" placeholder="Otomatik — sunucudan alınır"
+                    style="flex:1;background:var(--fill2);border:1px solid var(--sep);border-radius:6px;padding:5px 8px;font-size:11px;color:var(--lbl1);min-width:0">
+                  <button class="ai-btn sec" style="font-size:11px;white-space:nowrap"
+                    onclick="setModelDirFromInput()">Uygula</button>
+                </div>
+                <div class="ai-status" id="model-dir-status" style="font-size:11px"></div>
+              </div>
+            </div>
+            <div class="ai-divider"></div>
+            <!-- ANALİZ VARSAYILANLARI — Analiz sekmesinin (normal mod) kullandığı modeller; sunucuda saklanır -->
+            <div class="ai-sec" id="as-sec">
+              <div class="ai-sec-title">
+                <span class="asdot" style="background:var(--track-vcl)"></span>Analiz Varsayılanları (sunucuda kayıtlı)
+              </div>
+              <div class="ai-hint" style="margin-bottom:6px">Normal moddaki <b>Analiz</b> sekmesi model seçtirmez; burada seçilen modeller ve parametreler tüm kullanıcılar için sunucuda saklanır.</div>
+              <label class="dx-field">Tespit / takip modeli (YOLO)
+                <select id="as-detect-model" class="dx-select"></select>
+              </label>
+              <div class="conf-row" style="margin:2px 0 8px">
+                <span class="conf-lbl">Güven eşiği</span>
+                <input type="range" id="as-conf" min="1" max="99" value="30"
+                  oninput="document.getElementById('as-conf-val').textContent=this.value+'%'">
+                <span class="conf-val" id="as-conf-val">30%</span>
+              </div>
+              <div class="ai-params">
+                <div class="ai-param"><label title="NMS IoU eşiği — üst üste binen kutuların bastırılması (boş = 0.70)">IoU (NMS)</label><input type="number" id="as-iou" placeholder="0.70" min="0.05" max="0.99" step="0.05"></div>
+                <div class="ai-param"><label title="Çıkarım görüntü boyutu; 0 = modelin kendi boyutu">Görüntü boyutu</label>
+                  <select id="as-imgsz"><option value="0">Model varsayılanı</option><option value="640">640</option><option value="960">960</option><option value="1280">1280</option><option value="1600">1600</option><option value="1920">1920</option></select></div>
+              </div>
+              <label class="dx-field" style="margin-top:8px">Takip yöntemi (video / kare dizisi)
+                <select id="as-track-method" class="dx-select">
+                  <option value="none">Yok — yalnız kare kare tespit</option>
+                  <option value="bytetrack_sperm">ByteTrack (sperm ayarlı, düşük eşik)</option>
+                  <option value="bytetrack">ByteTrack (standart)</option>
+                  <option value="botsort">BoT-SORT</option>
+                  <option value="ocsort">OC-SORT</option>
+                  <option value="deepocsort">Deep OC-SORT</option>
+                  <option value="fasttrack">FastTrack</option>
+                  <option value="tracktrack">TrackTrack</option>
+                </select>
+              </label>
+              <div class="ai-params" id="as-track-params">
+                <div class="ai-param"><label title="Yeni iz açma eşiği; boş = yöntemin varsayılanı">Yeni iz eşiği</label><input type="number" id="as-track-new" placeholder="yöntem vars." min="0" max="1" step="0.01"></div>
+                <div class="ai-param"><label title="IoU eşleştirme eşiği; boş = yöntemin varsayılanı">Eşleşme eşiği</label><input type="number" id="as-track-match" placeholder="yöntem vars." min="0" max="1" step="0.01"></div>
+                <div class="ai-param"><label title="Kayıp iz kaç kare hafızada tutulur">Kayıp tampon (kare)</label><input type="number" id="as-track-buffer" placeholder="30" min="1" max="1000" step="1"></div>
+                <div class="ai-param"><label title="Video kareleri bu FPS ile çıkarılır; CASA hız hesabı bunu kullanır">İşleme FPS</label><input type="number" id="as-fps" value="10" min="0.001" step="1"></div>
+                <div class="ai-param"><label title="Piksel→mikrometre kalibrasyon faktörü">Kalibrasyon (µm/px)</label><input type="number" id="as-px" value="0.37" min="0.000001" step="0.001"></div>
+              </div>
+              <div style="font-size:11px;color:var(--lbl3);margin:6px 0 2px" title="WHO A/B/C/D sınıflandırma eşikleri">WHO hareketlilik sınıfı eşikleri (A/B/C/D)</div>
+              <div class="ai-params">
+                <div class="ai-param"><label title="VCL bunun altındaysa D (hareketsiz)">VCL min (D)</label><input type="number" id="as-grade-vcl" value="5" min="0" step="0.5"></div>
+                <div class="ai-param"><label title="VSL bunun üstündeyse A, altındaysa B (STR koşuluyla)">VSL A/B eşiği</label><input type="number" id="as-grade-vsl" value="25" min="0" step="1"></div>
+                <div class="ai-param"><label title="STR (%) bunun üstünde ilerleyen (A/B)">STR min (%)</label><input type="number" id="as-grade-str" value="75" min="0" max="100" step="1"></div>
+              </div>
+              <label class="dx-field" style="margin-top:8px">Sınıflandırma modeli (CapsNet/ResNet .pth veya Boya .pt)
+                <select id="as-cls-model" class="dx-select"></select>
+              </label>
+              <div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px">
+                <span style="font-size:11px;color:var(--lbl3);white-space:nowrap">Mimari</span>
+                <select id="as-cls-arch" style="flex:1;font-size:11px;padding:2px 4px;background:var(--fill2);color:var(--lbl1);border:1px solid var(--bd);border-radius:4px">
+                  <option value="auto">Otomatik tespit</option>
+                  <option value="CapsNet">CapsNet</option>
+                  <option value="alexnet">AlexNet</option>
+                  <option value="resnet18">ResNet-18</option>
+                  <option value="resnet34">ResNet-34</option>
+                  <option value="vgg16">VGG-16</option>
+                  <option value="vgg19">VGG-19</option>
+                  <option value="mobilenet_v2">MobileNet-v2</option>
+                  <option value="efficientnet_b0">EfficientNet-B0</option>
+                </select>
+                <label style="font-size:11px;color:var(--lbl2);display:flex;align-items:center;gap:4px;white-space:nowrap" title="Görüntü başına tek istek (daha hızlı)">
+                  <input type="checkbox" id="as-cls-batch" checked> Toplu gönderim</label>
+              </div>
+              <label class="dx-field">Segmentasyon modeli (U-Net)
+                <select id="as-seg-model" class="dx-select"></select>
+              </label>
+              <div class="ai-params">
+                <div class="ai-param"><label title="Maske olasılık eşiği (0-1)">Maske eşiği</label><input type="number" id="as-seg-thresh" value="0.5" min="0.01" max="0.99" step="0.05"></div>
+                <div class="ai-param"><label title="Bundan küçük bölgeler (px²) atılır">En küçük alan (px²)</label><input type="number" id="as-seg-minarea" value="50" min="0" step="10"></div>
+                <div class="ai-param"><label title="Poligon sadeleştirme oranı (0 = sadeleştirme yok)">Sadeleştirme</label><input type="number" id="as-seg-simplify" value="0.005" min="0" max="0.2" step="0.001"></div>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:6px">
+                <button class="ai-full" style="flex:2;background:var(--track-vcl);color:#1c1c1e;font-weight:600" onclick="asSaveSettings()">Sunucuya Kaydet</button>
+                <button class="ai-btn sec" style="font-size:11px;white-space:nowrap" title="Bu sekmede o an seçili modelleri ve parametreleri forma aktar" onclick="asTakeCurrent()">Mevcut seçimleri al</button>
+                <button class="ai-btn sec" style="font-size:11px" title="Sunucudan yeniden yükle" onclick="asReloadSettings()">↻</button>
+              </div>
+              <div class="ai-status" id="as-status">Sunucuya bağlanınca yüklenir</div>
+
+              <!-- Model dosyaları: sunucudaki klasörün listesi + yükleme/silme (admin) -->
+              <div class="as-models">
+                <div class="as-models-h">Sunucudaki model dosyaları <span class="ai-hint" id="as-upload-hint"></span></div>
+                <div id="as-model-list"><div class="ai-status">Sunucuya bağlanınca yüklenir</div></div>
+                <div class="as-upload">
+                  <label class="ai-btn sec as-file-lbl" title="Bilgisayarınızdan .pt/.pth model dosyası seçin">Dosya Seç…
+                    <input type="file" id="as-upload-file" accept=".pt,.pth" multiple hidden onchange="asFileChosen(this)"></label>
+                  <span class="as-file-name" id="as-upload-name">dosya seçilmedi</span>
+                  <button class="ai-btn sec" id="as-upload-btn" style="font-size:11px;white-space:nowrap" onclick="asUploadModel()" disabled>Sunucuya Yükle</button>
+                </div>
+                <div class="ai-progress"><div class="ai-progress-bar" id="as-upload-prog"></div></div>
+                <div class="ai-status" id="as-upload-status">Bilgisayarınızdaki .pt/.pth dosyasını seçip yükleyin (yalnız admin). Yüklenen model listelerde hemen görünür.</div>
+              </div>
+            </div>
+            <div class="ai-divider"></div>
+            <!-- NESNE TESPİTİ + TAKİP — model seçimi sunucu listesinden; parametreli ince ayar -->
+            <div class="ai-sec">
+              <div class="ai-sec-title">
+                <span class="asdot" style="background:var(--blue)"></span>Nesne Tespiti &amp; Takip
+              </div>
+              <div class="ai-hint" style="margin-bottom:4px">Model klasöründeki dosyalardan seçin. Yeni model yüklemek için yukarıdaki <b>Analiz Varsayılanları</b> bölümünü kullanın.</div>
+              <div style="display:flex;gap:4px;align-items:center">
+                <select id="yolo-model-sel" class="dx-select" style="flex:1;min-width:0"
+                  onchange="if(this.value)AI.loadYoloModelByName(this.value)">
+                  <option value="">(sunucuya bağlanın)</option>
+                </select>
+                <button class="ai-btn sec" style="font-size:11px;white-space:nowrap" title="Listeyi yenile" onclick="AI.populateModelSelectors()">↻</button>
+              </div>
+              <div class="ai-model-row" style="margin-top:4px"><span class="ai-model-name" id="yolo-mname">Model seçilmedi</span></div>
+              <div id="yolo-step-hint" style="display:none;font-size:11px;color:var(--green);padding:3px 0 2px 2px">
+                ↓ Görüntü açın, sonra aşağıdaki butona basın
+              </div>
+              <div class="conf-row">
+                <span class="conf-lbl">Güven eşiği</span>
+                <input type="range" id="yolo-conf" min="1" max="99" value="30"
+                  oninput="document.getElementById('yolo-conf-val').textContent=this.value+'%'">
+                <span class="conf-val" id="yolo-conf-val">30%</span>
+              </div>
+              <div class="conf-row">
+                <span class="conf-lbl" title="NMS IoU eşiği — üst üste binen kutuların bastırılması">IoU (NMS)</span>
+                <input type="range" id="yolo-iou" min="10" max="95" value="70"
+                  oninput="document.getElementById('yolo-iou-val').textContent=(this.value/100).toFixed(2)">
+                <span class="conf-val" id="yolo-iou-val">0.70</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;margin:4px 0">
+                <span style="font-size:11px;color:var(--lbl3);white-space:nowrap" title="Çıkarım görüntü boyutu">Görüntü boyutu</span>
+                <select id="yolo-imgsz" style="flex:1;min-width:0;font-size:11px;padding:3px 4px;background:var(--fill2);color:var(--lbl1);border:1px solid var(--bd);border-radius:4px">
+                  <option value="0">Model varsayılanı</option><option value="640">640</option><option value="960">960</option>
+                  <option value="1280">1280</option><option value="1600">1600</option><option value="1920">1920</option>
+                </select>
+              </div>
+              <button class="ai-full" id="btn-yolo-img" style="background:var(--blue);color:#fff"
+                onclick="aiRunYoloImg()" disabled title="Önce model seçin">Mevcut Görüntüde Tespit Et</button>
+              <button class="ai-full" id="btn-yolo-all" style="background:var(--fill3);color:var(--lbl2)"
+                onclick="aiRunYoloAll()" disabled title="Önce model seçin">Tüm Görüntülerde Tespit Et</button>
+              <div class="ai-progress"><div class="ai-progress-bar" id="yolo-prog"></div></div>
+              <div class="ai-status" id="yolo-status"></div>
+              <div style="display:flex;gap:6px;margin-top:4px">
+                <button class="ai-full" style="flex:2;background:var(--blue-dim);color:var(--blue)" onclick="openDetReport()" title="Görüntü/kare başına tespit sayısı, sınıf dağılımı, güven histogramı">🔍 Tespit Raporu</button>
+                <button class="ai-full" style="flex:1;background:var(--fill3);color:var(--lbl2)" onclick="exportDetCSV()" title="Tespit özetini CSV indir">CSV</button>
+              </div>
+
+              <!-- Takip alt bölümü — model tracking destekliyorsa görünür -->
+              <div id="det-track-section" style="display:none;margin-top:8px;border-top:1px solid var(--brd);padding-top:8px">
+                <div style="font-size:11px;color:var(--orange);font-weight:600;margin-bottom:5px">&#8597; Takip (video / kare dizisi)</div>
+                <div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px">
+                  <span style="font-size:11px;color:var(--lbl3);white-space:nowrap">Yöntem</span>
+                  <select id="track-method" style="flex:1;min-width:0;font-size:11px;padding:3px 4px;background:var(--fill2);color:var(--lbl1);border:1px solid var(--bd);border-radius:4px">
+                    <option value="bytetrack_sperm">ByteTrack (sperm ayarlı, düşük eşik)</option>
+                    <option value="bytetrack">ByteTrack (standart)</option>
+                    <option value="botsort">BoT-SORT</option>
+                    <option value="ocsort">OC-SORT</option>
+                    <option value="deepocsort">Deep OC-SORT</option>
+                    <option value="fasttrack">FastTrack</option>
+                    <option value="tracktrack">TrackTrack</option>
+                  </select>
+                </div>
+                <div class="ai-params">
+                  <div class="ai-param"><label title="Yeni iz açma eşiği; boş = yöntemin varsayılanı">Yeni iz eşiği</label><input type="number" id="track-new" placeholder="yöntem vars." min="0" max="1" step="0.01"></div>
+                  <div class="ai-param"><label title="IoU eşleştirme eşiği; boş = yöntemin varsayılanı">Eşleşme eşiği</label><input type="number" id="track-match" placeholder="yöntem vars." min="0" max="1" step="0.01"></div>
+                  <div class="ai-param"><label title="Kayıp iz kaç kare hafızada tutulur">Kayıp tampon (kare)</label><input type="number" id="track-buffer" placeholder="30" min="1" max="1000" step="1"></div>
+                  <div class="ai-param"><label title="İşleme FPS — video bu hızda kareye ayrılır VE CASA hız (VCL/VSL) hesabı bunu kullanır. Etiket dosyasının (JSON) FPS'iyle aynı olmalı.">İşleme FPS</label><input type="number" id="track-fps" value="10" min="0.001" step="1"></div>
+                  <div class="ai-param"><label title="Piksel→mikrometre kalibrasyon faktörü (mikroskop spesifikasyonundan)">Kalibrasyon (µm/px)</label><input type="number" id="track-px" value="0.37" min="0.000001" step="0.001"></div>
+                </div>
+                <div style="font-size:11px;color:var(--lbl3);margin:6px 0 2px" title="WHO A/B/C/D sınıflandırma eşikleri: VCL < vcl_min → D; VSL > vsl_a ve STR > str_min → A; VSL ≤ vsl_a ve STR > str_min → B; aksi → C">WHO sınıf eşikleri (A/B/C/D)</div>
+                <div class="ai-params">
+                  <div class="ai-param"><label title="VCL (µm/s) bunun altındaysa D — hareketsiz">VCL min (D)</label><input type="number" id="track-grade-vcl" value="5" min="0" step="0.5"></div>
+                  <div class="ai-param"><label title="VSL (µm/s) bunun üstündeyse A, altındaysa B (STR koşuluyla)">VSL A/B eşiği</label><input type="number" id="track-grade-vsl" value="25" min="0" step="1"></div>
+                  <div class="ai-param"><label title="STR (%) bunun üstünde ilerleyen (A/B), altında C">STR min (%)</label><input type="number" id="track-grade-str" value="75" min="0" max="100" step="1"></div>
+                </div>
+                <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--lbl2);margin:2px 0 6px;cursor:pointer"
+                  title="Açık: video dosyası tek seferde yüklenir, kareler sunucuda çıkarılır (çok daha hızlı). Kapalı veya kare klasörü: kareler 20'lik parçalarla gönderilir.">
+                  <input type="checkbox" id="track-upload-video" checked> Videoyu dosya olarak gönder (tespit + takip, hızlı)</label>
+                <button class="ai-full" id="btn-track" style="background:var(--orange);color:#fff" onclick="aiRunTrack()" disabled>Takip Et (aktif video)</button>
+                <button class="ai-full" id="btn-fill-gap" style="background:var(--fill3); color:var(--lbl2); margin-top:4px" onclick="fillTrackingGaps()">Kayıp Kareleri Doldur (Fill Gap)</button>
+                <button class="ai-full" id="btn-draw-traj" style="background:var(--fill3); color:var(--lbl2); margin-top:4px" onclick="toggleFullTrajectories()">Yörüngeleri Göster (Aç/Kapa)</button>
+                <div class="ai-progress"><div class="ai-progress-bar" id="track-prog"></div></div>
+                <div class="ai-status" id="track-status"></div>
+                <!-- Takip raporu (CASA: VCL/VSL/VAP/ALH/BCF/STR/LIN + WHO A-D) -->
+                <div style="font-size:11px;color:var(--lbl3);margin:8px 0 2px">Takip raporu (CASA kinematik + WHO sınıfları)</div>
+                <button class="ai-full" style="background:var(--blue,#2980b9);color:#fff" onclick="openReportModal()" title="Hücre başına VCL/VSL/VAP/ALH/BCF/STR/LIN ve A-D sınıfları, grafiklerle">📈 Takip Raporu (Grafikler)</button>
+                <div style="display:flex;gap:6px;margin-top:4px">
+                  <button class="ai-full" id="btn-casa" style="flex:1;background:var(--fill3);color:var(--lbl2)" onclick="aiExportCASA()" disabled title="CASA metriklerini CSV olarak indir">CSV</button>
+                  <button class="ai-full" style="flex:1;background:var(--fill3);color:var(--lbl2)" onclick="exportExcel()" title="Excel raporu">Excel</button>
+                </div>
+                <div class="ai-status" id="casa-status">Takip verisi gerekli</div>
+                <div id="traj-panel" style="display:none;margin-top:8px;border-top:1px dashed var(--brd);padding-top:8px">
+                  <div style="font-size:11px;color:var(--orange);font-weight:600;margin-bottom:5px">〰 Trajektör Görselleştirme</div>
+              <!-- Gösterim Modu -->
+              <div style="display:flex;gap:4px;margin-bottom:6px">
+                <button class="ai-btn sec" id="traj-btn-off" onclick="setTrajMode('off')"
+                  style="flex:1;font-size:10px;background:var(--orange);color:#fff">Kapalı</button>
+                <button class="ai-btn sec" id="traj-btn-all" onclick="setTrajMode('all')"
+                  style="flex:1;font-size:10px">Tümü</button>
+                <button class="ai-btn sec" id="traj-btn-selected" onclick="setTrajMode('selected')"
+                  style="flex:1;font-size:10px">Seçili</button>
+              </div>
+              <!-- Renk Modu -->
+              <div style="font-size:10px;color:var(--lbl3);margin-bottom:3px">Renk Modu</div>
+              <div style="display:flex;gap:4px;margin-bottom:8px">
+                <button class="ai-btn sec" id="traj-color-id" onclick="setTrajColor('id')"
+                  style="flex:1;font-size:10px;background:var(--orange);color:#fff">Nesne ID</button>
+                <button class="ai-btn sec" id="traj-color-speed" onclick="setTrajColor('speed')"
+                  style="flex:1;font-size:10px">Hız</button>
+              </div>
+              <!-- Solma uzunluğu -->
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+                <span style="font-size:10px;color:var(--lbl3);white-space:nowrap">İz uzunluğu</span>
+                <input type="range" id="traj-fade" min="5" max="100" value="30"
+                  oninput="S.traj.fadeLen=+this.value;document.getElementById('traj-fade-val').textContent=this.value;render()"
+                  style="flex:1">
+                <span id="traj-fade-val" style="font-size:10px;color:var(--lbl2);min-width:22px">30</span>
+              </div>
+              <!-- Opaklık -->
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+                <span style="font-size:10px;color:var(--lbl3);white-space:nowrap">Opaklık</span>
+                <input type="range" id="traj-opacity" min="10" max="100" value="85"
+                  oninput="S.traj.opacity=+this.value/100;document.getElementById('traj-opacity-val').textContent=this.value+'%';render()"
+                  style="flex:1">
+                <span id="traj-opacity-val" style="font-size:10px;color:var(--lbl2);min-width:28px">85%</span>
+              </div>
+              <!-- Toggle seçenekler -->
+              <div style="display:flex;gap:8px;margin-bottom:4px">
+                <label style="font-size:10px;color:var(--lbl2);display:flex;align-items:center;gap:4px;cursor:pointer">
+                  <input type="checkbox" id="traj-arrows" checked onchange="S.traj.showArrows=this.checked;render()">
+                  Oklar
+                </label>
+                <label style="font-size:10px;color:var(--lbl2);display:flex;align-items:center;gap:4px;cursor:pointer">
+                  <input type="checkbox" id="traj-dots" checked onchange="S.traj.showDots=this.checked;render()">
+                  Noktalar
+                </label>
+              </div>
+              <!-- Hız efsanesi -->
+              <div id="traj-speed-legend" style="display:none;margin-top:6px">
+                <div style="font-size:10px;color:var(--lbl3);margin-bottom:3px">Hız (yavaş → hızlı)</div>
+                <div style="height:8px;border-radius:4px;background:linear-gradient(to right,#1ea0dc,#30d158,#ff453a)">
+                </div>
+              </div>
+                </div>
+              </div>
+            </div>
+            <div class="ai-divider"></div>
+
+            <!-- SINIFLANDIRICI — morfoloji (Boya) modelleri de burada; tespitsiz çalıştırılırsa tüm görüntü sınıflandırılır -->
+            <div class="ai-sec">
+              <div class="ai-sec-title">
+                <span class="asdot" style="background:var(--green)"></span>Sınıflandırıcı (Morfoloji)
+              </div>
+              <div class="ai-hint" style="margin-bottom:4px">CapsNet/ResNet (.pth) ve Boya morfoloji (.pt) modelleri. Şekil varsa bölgeler, yoksa tüm görüntü sınıflandırılır.</div>
+              <div style="display:flex;gap:4px;align-items:center">
+                <select id="cls-model-sel" class="dx-select" style="flex:1;min-width:0"
+                  onchange="if(this.value)AI.loadClsModelByName(this.value)">
+                  <option value="">(sunucuya bağlanın)</option>
+                </select>
+                <button class="ai-btn sec" style="font-size:11px;white-space:nowrap" title="Listeyi yenile" onclick="AI.populateModelSelectors()">↻</button>
+              </div>
+              <div class="ai-model-row" style="margin-top:4px"><span class="ai-model-name" id="cls-mname">Model seçilmedi</span></div>
+              <!-- Mimari seçimi (CapsNet / AlexNet / ResNet …) -->
+              <div style="display:flex;align-items:center;gap:6px;margin:4px 0">
+                <span style="font-size:11px;color:var(--lbl3);white-space:nowrap">Mimari</span>
+                <select id="cls-arch" onchange="setClsArch(this.value)" style="flex:1;min-width:0;font-size:11px;padding:3px 4px;background:var(--fill2);color:var(--lbl1);border:1px solid var(--bd);border-radius:4px">
+                  <option value="auto">Otomatik tespit</option>
+                  <option value="CapsNet">CapsNet</option>
+                  <option value="alexnet">AlexNet</option>
+                  <option value="resnet18">ResNet-18</option>
+                  <option value="resnet34">ResNet-34</option>
+                  <option value="vgg16">VGG-16</option>
+                  <option value="vgg19">VGG-19</option>
+                  <option value="mobilenet_v2">MobileNet-v2</option>
+                  <option value="efficientnet_b0">EfficientNet-B0</option>
+                </select>
+              </div>
+              <!-- Modele özel sınıf adları (classes.txt): satır sırası = modelin çıktı indeksi -->
+              <div class="cls-classes" id="cls-classes-box">
+                <div class="cls-classes-hd">
+                  <span>Sınıf adları (classes.txt)</span>
+                  <span class="cls-classes-badge" id="cls-classes-badge">—</span>
+                </div>
+                <div class="cls-classes-info" id="cls-classes-info">Önce bir sınıflandırıcı modeli seçin.</div>
+                <details id="cls-classes-det" style="display:none">
+                  <summary>Listeyi göster (indeks → ad)</summary>
+                  <ol id="cls-classes-list" start="0"></ol>
+                </details>
+                <div class="cls-classes-btns">
+                  <button class="ai-btn sec" id="btn-cls-classes-load" disabled
+                    title="Modeli eğitirken kullandığınız classes.txt dosyasını seçin (her satırda bir sınıf adı; satır sırası = sınıf indeksi)"
+                    onclick="document.getElementById('cls-classes-file').click()">classes.txt Yükle</button>
+                  <button class="ai-btn" id="btn-cls-classes-save" disabled style="background:var(--green);color:#fff"
+                    title="Listeyi sunucuda bu modelin yanına kaydeder; bundan sonra bu model herkes için bu adlarla okunur"
+                    onclick="AI.saveClsClasses()">Sunucuya Kaydet</button>
+                  <button class="ai-btn sec" id="btn-cls-classes-del" style="display:none" onclick="AI.removeClsClasses()">Kaldır</button>
+                  <button class="ai-btn sec" id="btn-cls-classes-apply" style="display:none"
+                    title="Projede daha önce sınıflandırılmış şekillerin adlarını (indeksleri değiştirmeden) bu listeye göre yeniden yazar"
+                    onclick="AI.applyClsClassesToShapes()">Mevcut sonuçlara uygula</button>
+                </div>
+                <input type="file" id="cls-classes-file" accept=".txt,text/plain" style="display:none"
+                  onchange="AI.loadClsClassesFile(this.files[0]);this.value=''">
+              </div>
+              <!-- Gönderim modu: tek tek / toplu -->
+              <div style="display:flex;align-items:center;gap:6px;margin:4px 0">
+                <span style="font-size:11px;color:var(--lbl3);white-space:nowrap">Gönderim</span>
+                <select id="cls-send-mode" onchange="setClsSendMode(this.value)"
+                  title="Tüm Şekilleri Sınıflandır için: tek tek = her şekil ayrı istek; toplu = görüntü başına tek istek (daha hızlı)" style="flex:1;min-width:0;font-size:11px;padding:3px 4px;background:var(--fill2);color:var(--lbl1);border:1px solid var(--bd);border-radius:4px">
+                  <option value="single">Tek tek (şekil başına istek)</option>
+                  <option value="batch">Toplu (görüntü başına tek istek)</option>
+                </select>
+              </div>
+              <div id="cls-step-hint" style="display:none;font-size:11px;color:var(--green);padding:3px 0 2px 2px">
+                ↓ Görüntü açın, şekil çizin/seçin, sonra aşağıdaki butona basın
+              </div>
+              <div style="font-size:11px;color:var(--lbl3);margin:6px 0 2px">Bölge (şekil) sınıflandırma</div>
+              <button class="ai-full" id="btn-cls-sel" style="background:var(--green);color:#fff"
+                onclick="aiClassifySel()" disabled title="Önce model seçin, görüntü açın, şekil seçin">Seçili Şekli Sınıflandır</button>
+              <button class="ai-full" id="btn-cls-all" style="background:var(--fill3);color:var(--lbl2)"
+                onclick="aiClassifyAll()" disabled title="Önce model seçin">Tüm Şekilleri Sınıflandır</button>
+              <div style="font-size:11px;color:var(--lbl3);margin:8px 0 2px">Tüm görüntü sınıflandırma (bölge seçmeden)</div>
+              <button class="ai-full" id="btn-cls-whole" style="background:var(--fill3);color:var(--lbl2)"
+                onclick="aiClassifyWhole()" disabled title="Mevcut görüntüyü tek örnek olarak sınıflandır">Mevcut Görüntü</button>
+              <button class="ai-full" id="btn-cls-whole-all" style="background:var(--fill3);color:var(--lbl2)"
+                onclick="aiClassifyWholeAll()" disabled title="Kapsamdaki tüm görüntüleri tek örnek olarak sınıflandır">Tüm Görüntüler</button>
+              <div class="ai-status" id="cls-status"></div>
+              <!-- ANA EKRAN ÖZETİ — sınıflandırma sonrası anlık dağılım -->
+              <div class="morph-inline" id="morph-inline" style="display:none"></div>
+              <!-- MORFOLOJİ RAPORU -->
+              <button class="ai-full" id="btn-morph-report" style="background:var(--blue,#2980b9);color:#fff;margin-top:6px"
+                onclick="openMorphReport()" title="Sınıflandırılmış hücrelerin sınıf dağılımı raporu">📊 Morfoloji Raporu</button>
+              <div style="display:flex;gap:6px;margin-top:4px">
+                <button class="ai-full" style="flex:1;background:var(--fill3);color:var(--lbl2)"
+                  onclick="exportMorphCSV()" title="Sınıf dağılımını CSV olarak indir">CSV</button>
+                <button class="ai-full" style="flex:1;background:var(--fill3);color:var(--lbl2)"
+                  onclick="exportMorphXLSX()" title="Sınıf dağılımını Excel olarak indir">Excel</button>
+              </div>
+            </div>
+            <div class="ai-divider"></div>
+
+            <!-- SEGMENTASYON — parametreli -->
+            <div class="ai-sec">
+              <div class="ai-sec-title">
+                <span class="asdot" style="background:var(--purple)"></span>Segmentasyon (U-Net)
+              </div>
+              <div style="display:flex;gap:4px;align-items:center">
+                <select id="seg-model-sel" class="dx-select" style="flex:1;min-width:0"
+                  onchange="if(this.value)AI.loadSegModelByName(this.value)">
+                  <option value="">(sunucuya bağlanın)</option>
+                </select>
+                <button class="ai-btn sec" style="font-size:11px;white-space:nowrap" title="Listeyi yenile" onclick="AI.populateModelSelectors()">↻</button>
+              </div>
+              <div class="ai-model-row" style="margin-top:4px"><span class="ai-model-name" id="seg-mname">Model seçilmedi</span></div>
+              <div id="seg-step-hint" style="display:none;font-size:11px;color:var(--green);padding:3px 0 2px 2px">
+                ↓ Görüntü açın, sonra aşağıdaki butona basın
+              </div>
+              <div class="conf-row">
+                <span class="conf-lbl" title="Maske olasılık eşiği">Maske eşiği</span>
+                <input type="range" id="seg-thresh" min="5" max="95" value="50"
+                  oninput="document.getElementById('seg-thresh-val').textContent=(this.value/100).toFixed(2)">
+                <span class="conf-val" id="seg-thresh-val">0.50</span>
+              </div>
+              <div class="ai-params">
+                <div class="ai-param"><label title="Bundan küçük bölgeler (px²) atılır">En küçük alan (px²)</label><input type="number" id="seg-minarea" value="50" min="0" step="10"></div>
+                <div class="ai-param"><label title="Poligon sadeleştirme oranı (approxPolyDP); 0 = sadeleştirme yok">Sadeleştirme</label><input type="number" id="seg-simplify" value="0.005" min="0" max="0.2" step="0.001"></div>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--lbl2);margin:4px 0 6px;cursor:pointer" title="Her segmentin sınırlayıcı kutusu seçili sınıflandırıcı ile sınıflandırılır">
+                <input type="checkbox" id="seg-with-cls"> Segmentleri sınıflandır (+ sınıflandırıcı)</label>
+              <button class="ai-full" id="btn-seg-img" style="background:var(--purple);color:#fff" onclick="aiSegImg()"
+                disabled title="Önce model seçin">Mevcut Görüntüde</button>
+              <button class="ai-full" id="btn-seg-all" style="background:var(--fill3);color:var(--lbl2)"
+                onclick="aiSegAll()" disabled title="Önce model seçin">Tüm Görüntülerde</button>
+              <div class="ai-progress"><div class="ai-progress-bar" id="seg-prog"></div></div>
+              <div class="ai-status" id="seg-status"></div>
+              <button class="ai-full" style="background:var(--fill3);color:var(--lbl2);margin-top:6px" onclick="openSegReport()" title="Segment sayısı, alan ve kapsama raporu">🧩 Segmentasyon Raporu</button>
+            </div>
+            <div class="ai-divider"></div>
+          </div>
+        </div>
+
+        <!-- Her zaman görünen resim ayarlari -->
+        <div id="brpanel">
+          <div class="brtitle">Görüntü Ayarları</div>
+          <div class="brrow">
+            <span class="brlbl">Parlaklık</span>
+            <input type="range" id="sl-b" min="-100" max="100" value="0" oninput="onBr()">
+            <span class="brval" id="vl-b">0</span>
+          </div>
+          <div class="brrow">
+            <span class="brlbl">Kontrast</span>
+            <input type="range" id="sl-c" min="-100" max="100" value="0" oninput="onCn()">
+            <span class="brval" id="vl-c">0</span>
+          </div>
+          <div class="brrow br-toggles">
+            <label title="Kutuların yanındaki etiket / ID yazısı"><input type="checkbox" id="chk-show-labels" checked onchange="setOverlayPref('labels', this.checked)"> Etiketler</label>
+            <label title="Takip sonrası her spermin yanındaki ID/VCL/VSL/VAP/ALH kutusu (yeşil yazı)"><input type="checkbox" id="chk-show-casa" checked onchange="setOverlayPref('casa', this.checked)"> CASA metrikleri</label>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- #main -->
+
+    <!-- OYNATICI CUBUGU — sadece video yüklenince gösterilir (js/player.js) -->
+    <div id="player-bar" style="display:none">
+      <div id="pl-track">
+        <div id="pl-thumb"></div>
+      </div>
+      <div id="pl-controls">
+        <span id="pl-cnt" style="font-size:11px;color:var(--lbl3);min-width:60px">0 / 0</span>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="pl-ctrl" id="pl-fps-down" title="Yavaşlat">−</button>
+          <span id="pl-fps" style="font-size:11px;color:var(--lbl2);min-width:42px;text-align:center">8 fps</span>
+          <button class="pl-ctrl" id="pl-fps-up" title="Hızlandır">+</button>
+        </div>
+        <span style="font-size:10px;color:var(--lbl3)">Space: Oynat/Durdur</span>
+      </div>
+    </div>
+
+    <!-- DURUM CUBUGU -->
+    <div id="sbar">
+      <div class="sb">Görüntü: <span id="sb-img">-</span></div>
+      <div class="sb">Boyut: <span id="sb-sz">-</span></div>
+      <div class="sb">Şekil: <span id="sb-sh">0</span></div>
+      <div class="sb">Araç: <span id="sb-tl">Poligon</span></div>
+      <div class="sbmsg" id="sbmsg" style="flex:1">Dosya yüklemek için + tuşuna veya boş alana tıklayın.</div>
+      <span id="op-progress"
+        style="display:none; font-size:11px; color:var(--lbl2); font-weight:600; margin-right:8px;"></span>
+      <button id="btn-cancel-op"
+        style="display:none; background:var(--red); color:white; border:none; border-radius:4px; padding:2px 10px; font-size:11px; cursor:pointer; font-weight:600; margin-right:8px;"
+        onclick="if(window.cancelCurrentOp) window.cancelCurrentOp()">İşlemi İptal Et</button>
+    </div>
+
+  </div><!-- #app -->
+
+  <!-- BAGLAM MENUSU -->
+  <div id="ctx">
+    <div class="cmi" onclick="editSelLbl()">Etiketi Düzenle</div>
+    <div class="cmi" onclick="copyS()">Kopyala <span class="cmk">Ctrl+C</span></div>
+    <div class="cmi" onclick="dupS()">Çoğalt <span class="cmk">Ctrl+D</span></div>
+    <div class="cms"></div>
+    <div class="cmi" id="ctx-rmpt" onclick="rmSelPt()" style="display:none">Noktayı Sil</div>
+    <div class="cmi" id="ctx-traj" onclick="togTraj()" style="display:none">Yörünge Göster</div>
+    <div class="cmi" id="ctx-casa" onclick="ctxCASA()" style="display:none">CASA Detay Grafiği</div>
+    <div class="cms" id="ctx-sep" style="display:none"></div>
+    <div class="cmi" onclick="togSelVis()">Göster / Gizle</div>
+    <div class="cms"></div>
+    <div class="cmi danger" onclick="delSel()">Sil <span class="cmk">Del</span></div>
+  </div>
+
+  <!-- BİLDİRİMLER -->
+  <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- RAPOR MODALI (CASA / Motilite) — paylaşılan .rpt-* tasarımı -->
+  <div id="report-modal" class="rpt-modal"
+    onclick="if(event.target===this)closeReportModal()">
+    <div class="rpt-panel" role="dialog" aria-modal="true" aria-label="CASA Analiz Raporu">
+      <div class="rpt-head">
+        <div style="min-width:0">
+          <div class="rpt-eyebrow">Motilite · CASA Analizi</div>
+          <h2 id="report-title">CASA Analiz Raporu</h2>
+          <div class="rpt-sub" id="report-sub"></div>
+        </div>
+        <div class="rpt-tools">
+          <label title="En az bu kadar karede takip edilen spermler rapora girer">Min. kare
+            <input type="number" id="rpt-min-frames" min="0" step="1" value="0" onchange="AI.setMinTrackFrames(this.value, 'report')"></label>
+          <button class="rpt-x rpt-png" onclick="exportReportPNG(this)" aria-label="PNG kaydet" title="Raporu PNG olarak kaydet">⤓</button>
+          <button class="rpt-x" onclick="closeReportModal()" aria-label="Kapat" title="Kapat (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="rpt-body">
+        <!-- KPI bandı -->
+        <div class="rpt-kpis" id="report-kpis"></div>
+        <!-- Grafikler: pasta + bar yan yana, yörünge tam genişlik -->
+        <div class="rpt-grid">
+          <div class="rpt-card">
+            <h3 id="chart-pie-title">Hareketlilik Dağılımı (Grades)</h3>
+            <div class="rpt-chartbox"><canvas id="chart-pie"></canvas></div>
+          </div>
+          <div class="rpt-card">
+            <h3 id="chart-bar-title">Ortalama Kinematik Değerler</h3>
+            <div class="rpt-chartbox"><canvas id="chart-bar"></canvas></div>
+          </div>
+        </div>
+        <div class="rpt-card" id="chart-scatter-wrap" style="margin-bottom:20px">
+          <h3 id="chart-scatter-title">Seçili Sperm Yörüngesi (X/Y)</h3>
+          <div class="rpt-chartbox"><canvas id="chart-scatter"></canvas></div>
+        </div>
+        <!-- Hücre başına metrik tablosu -->
+        <div class="rpt-tables" id="report-metric-table"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE SETTINGS MODAL -->
+  <div id="save-settings-modal"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:10001; align-items:center; justify-content:center;"
+    onclick="if(event.target===this)closeSaveSettings()">
+    <div class="proj-dlg" style="max-width:420px; padding:20px;">
+      <div class="proj-dlg-hd"><span>Kayıt Ayarları</span><button class="shclose"
+          onclick="closeSaveSettings()">✕</button></div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:15px;">
+        <div>
+          <div style="font-size:12px;color:var(--lbl2);margin-bottom:4px;font-weight:600">Çıktı Formatı</div>
+          <select id="ss-format" class="sf" style="width:100%;padding:6px 8px">
+            <option value="json">LabelMe JSON</option>
+            <option value="yolo">YOLO TXT</option>
+            <option value="crop">Sınıflandırma Kırpmaları</option>
+          </select>
+        </div>
+        <div id="ss-legend-row" style="display:none">
+          <div style="font-size:12px;color:var(--lbl2);margin-bottom:4px;font-weight:600">Legend Dosyası (YOLO)</div>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="ss-legend-path" class="sf" style="flex:1;padding:6px 8px"
+              placeholder="Legend seçilmedi" readonly>
+            <button class="ai-btn sec" onclick="document.getElementById('fi-legend').click()">Seç</button>
+            <button class="ai-btn sec" onclick="generateLegendFromLabels()">Oluştur</button>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--lbl2);display:flex;align-items:center;gap:6px;cursor:pointer">
+            <input type="checkbox" id="ss-autosave"> Otomatik Kaydet
+          </label>
+        </div>
+        <button class="btnp" style="width:100%;margin-top:4px" onclick="applySaveSettings()">Uygula</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="fi-legend" accept=".txt" style="display:none"
+    onchange="handleLegendFile(this.files[0]);this.value=''">
+
+  <!-- LOAD LABELS MODAL -->
+  <div id="load-labels-modal"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:10001; align-items:center; justify-content:center;"
+    onclick="if(event.target===this)closeLoadLabels()">
+    <div class="proj-dlg" style="max-width:420px; padding:20px;">
+      <div class="proj-dlg-hd"><span>Toplu Etiket Yükle</span><button class="shclose"
+          onclick="closeLoadLabels()">✕</button></div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:15px;">
+        <div>
+          <div style="font-size:12px;color:var(--lbl2);margin-bottom:4px;font-weight:600">Format</div>
+          <select id="ll-format" class="sf" style="width:100%;padding:6px 8px" onchange="toggleLLLegend()">
+            <option value="json">LabelMe JSON</option>
+            <option value="yolo">YOLO TXT</option>
+          </select>
+        </div>
+        <div id="ll-legend-row" style="display:none">
+          <div style="font-size:12px;color:var(--lbl2);margin-bottom:4px;font-weight:600">Legend Dosyası</div>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="ll-legend-path" class="sf" style="flex:1;padding:6px 8px"
+              placeholder="Legend seçilmedi" readonly>
+            <button class="ai-btn sec" onclick="document.getElementById('fi-ll-legend').click()">Seç</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--lbl2);margin-bottom:4px;font-weight:600">Etiket Dosyaları</div>
+          <button class="btnp" style="width:100%" onclick="document.getElementById('fi-ll-files').click()">Dosyaları
+            Seç</button>
+          <div id="ll-file-count" style="font-size:11px;color:var(--lbl3);margin-top:4px"></div>
+        </div>
+        <button class="btnp" style="width:100%;margin-top:4px;background:var(--green);color:#fff"
+          onclick="applyLoadLabels()">Yükle</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="fi-ll-legend" accept=".txt" style="display:none"
+    onchange="handleLLLegend(this.files[0]);this.value=''">
+  <input type="file" id="fi-ll-files" accept=".json,.txt" multiple style="display:none"
+    onchange="handleLLFiles(this.files);this.value=''">
+
+  <!-- EXTRACT FRAMES DIALOG -->
+  <div id="extract-frames-modal"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:10001; align-items:center; justify-content:center;"
+    onclick="if(event.target===this)closeExtractFrames()">
+    <div class="proj-dlg" style="max-width:380px; padding:20px;">
+      <div class="proj-dlg-hd"><span>Video Kare Çıkarma</span><button class="shclose"
+          onclick="closeExtractFrames()">✕</button></div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:15px;">
+        <div>
+          <div style="font-size:12px;color:var(--lbl2);margin-bottom:4px;font-weight:600">Video Dosyası</div>
+          <button class="btnp" style="width:100%" onclick="document.getElementById('fi-extract-vid').click()">Video
+            Seç</button>
+          <div id="ef-video-name" style="font-size:11px;color:var(--lbl3);margin-top:4px"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--lbl2);margin-bottom:4px;font-weight:600">FPS (Kare Hızı)</div>
+          <input type="number" id="ef-fps" class="sf" style="width:100%;padding:6px 8px" value="8" min="1" max="60">
+        </div>
+        <button class="btnp" style="width:100%;background:var(--green);color:#fff"
+          onclick="applyExtractFrames()">Kareleri Çıkar</button>
+        <div id="ef-status" style="font-size:11px;color:var(--lbl3)"></div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="fi-extract-vid" accept="video/*" style="display:none"
+    onchange="handleExtractVideo(this.files[0]);this.value=''">
+
+  <!-- GENERATE LEGEND DIALOG -->
+  <div id="gen-legend-modal" role="dialog" aria-modal="true" aria-label="Legend Oluştur"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:10002; align-items:center; justify-content:center;"
+    onclick="if(event.target===this)closeGenLegend()">
+    <div class="proj-dlg" style="max-width:380px; padding:20px;">
+      <div class="proj-dlg-hd"><span>Legend Oluştur</span><button class="shclose" onclick="closeGenLegend()">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:15px;">
+        <div style="font-size:12px;color:var(--lbl2)">Mevcut etiketlerden legend dosyası oluşturulacak:</div>
+        <div id="gl-labels"
+          style="max-height:200px;overflow-y:auto;background:var(--fill2);border-radius:6px;padding:8px;font-size:12px;font-family:var(--mono)">
+        </div>
+        <button class="btnp" style="width:100%;background:var(--green);color:#fff"
+          onclick="downloadGeneratedLegend()">İndir (.txt)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL (GİRİŞ) — HiLab Benchmark Zone ile ortak marka görünümü (brand/ + css login-*) -->
+  <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"
+    style="display:flex; position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999;">
+    <div class="login-wrap">
+      <section class="login-side">
+        <a href="https://hilab.yildiz.edu.tr" target="_blank" rel="noopener" title="Hi-LAB web sitesi"><img class="banner" src="brand/banner-light.png" alt="Hi-LAB Health Informatics Laboratory"></a>
+        <h1><span>HiLab Annotater</span></h1>
+        <p>Mikroskop görüntü ve videolarını tarayıcıda etiketleyin; yapay zekâ destekli tespit, sınıflandırma, segmentasyon ve CASA motilite analizini tek ekranda kullanın.</p>
+        <ul>
+          <li><b>Etiketleme</b> · poligon, dikdörtgen ve nokta araçları, LabelMe uyumlu JSON çıktısı</li>
+          <li><b>Yapay zekâ</b> · YOLO tespiti, morfoloji sınıflandırma ve U-Net segmentasyon önerileri</li>
+          <li><b>CASA</b> · video üzerinde sperm takibi ve kinematik metrikler</li>
+        </ul>
+        <img class="emblem" src="brand/emblem.png" alt="">
+      </section>
+      <section class="login-panel">
+        <div class="login-card">
+          <img class="logo" src="brand/emblem.png" alt="">
+          <h2 id="auth-title">Giriş</h2>
+          <p class="sub">Kullanıcı adı ve parolanızı laboratuvar yöneticisinden alın.</p>
+          <div id="auth-error" class="login-err" style="display:none"></div>
+          <div class="field">
+            <label for="auth-user">Kullanıcı adı</label>
+            <input type="text" id="auth-user" class="auth-inp" autocomplete="username"
+              onkeydown="if(event.key==='Enter')Auth.submit()">
+          </div>
+          <div class="field">
+            <label for="auth-pass">Parola</label>
+            <input type="password" id="auth-pass" class="auth-inp" autocomplete="current-password"
+              onkeydown="if(event.key==='Enter')Auth.submit()">
+          </div>
+          <button class="btnp login-btn" id="auth-btn" onclick="Auth.submit()">Giriş yap</button>
+        </div>
+        <div class="login-foot">Health Informatics Laboratory · Yıldız Teknik Üniversitesi<span id="login-version"></span></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ADMİN: YENİ KULLANICI OLUŞTURMA MODALI -->
+  <div id="admin-create-user-modal" role="dialog" aria-modal="true" aria-label="Yeni Kullanıcı Oluştur"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:10001; align-items:center; justify-content:center;"
+    onclick="if(event.target===this)Auth.closeCreateUserModal()">
+    <div class="proj-dlg" style="max-width:340px; padding:20px;">
+      <div class="proj-dlg-hd">
+        <span>Yeni Kullanıcı Oluştur</span>
+        <button class="shclose" onclick="Auth.closeCreateUserModal()">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">
+        <div>
+          <div style="font-size:12px; color:var(--lbl2); margin-bottom:4px; font-weight:600">Kullanıcı Adı</div>
+          <input type="text" id="admin-new-username" class="auth-inp" style="width:100%"
+            placeholder="Kullanıcı adı"
+            onkeydown="if(event.key==='Enter')document.getElementById('admin-new-password').focus()">
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--lbl2); margin-bottom:4px; font-weight:600">Şifre</div>
+          <input type="password" id="admin-new-password" class="auth-inp" style="width:100%"
+            placeholder="Şifre" onkeydown="if(event.key==='Enter')Auth.submitCreateUser()">
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--lbl2); margin-bottom:4px; font-weight:600">Rol</div>
+          <select id="admin-new-role" class="auth-inp" style="width:100%">
+            <option value="user">Kullanıcı</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button class="btnp" style="width:100%; margin-top:4px; background:var(--green); color:#fff"
+          onclick="Auth.submitCreateUser()">Oluştur</button>
+        <div id="admin-create-error"
+          style="color:var(--red); font-size:11px; text-align:center; display:none; margin-top:2px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAROLA DEĞİŞTİRME MODALI (her kullanıcı, kendi parolası) -->
+  <div id="pw-modal" role="dialog" aria-modal="true" aria-label="Parola Değiştir"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:10001; align-items:center; justify-content:center;"
+    onclick="if(event.target===this)Auth.closePasswordModal()">
+    <div class="proj-dlg" style="max-width:340px; padding:20px;">
+      <div class="proj-dlg-hd">
+        <span>Parola Değiştir</span>
+        <button class="shclose" onclick="Auth.closePasswordModal()">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">
+        <div>
+          <div style="font-size:12px; color:var(--lbl2); margin-bottom:4px; font-weight:600">Mevcut parola</div>
+          <input type="password" id="pw-current" class="auth-inp" style="width:100%" autocomplete="current-password"
+            onkeydown="if(event.key==='Enter')document.getElementById('pw-new').focus()">
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--lbl2); margin-bottom:4px; font-weight:600">Yeni parola</div>
+          <input type="password" id="pw-new" class="auth-inp" style="width:100%" autocomplete="new-password"
+            placeholder="En az 6 karakter" onkeydown="if(event.key==='Enter')document.getElementById('pw-new2').focus()">
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--lbl2); margin-bottom:4px; font-weight:600">Yeni parola (tekrar)</div>
+          <input type="password" id="pw-new2" class="auth-inp" style="width:100%" autocomplete="new-password"
+            onkeydown="if(event.key==='Enter')Auth.submitPassword()">
+        </div>
+        <button class="btnp" style="width:100%; margin-top:4px" onclick="Auth.submitPassword()">Parolayı Değiştir</button>
+        <div id="pw-error" style="color:var(--red); font-size:11px; text-align:center; display:none; margin-top:2px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMİN: KULLANICI LİSTESİ + PAROLA YENİLEME MODALI -->
+  <div id="admin-users-modal" role="dialog" aria-modal="true" aria-label="Kullanıcılar"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:10001; align-items:center; justify-content:center;"
+    onclick="if(event.target===this)Auth.closeUsersModal()">
+    <div class="proj-dlg" style="max-width:460px; padding:20px;">
+      <div class="proj-dlg-hd">
+        <span>Kullanıcılar</span>
+        <button class="shclose" onclick="Auth.closeUsersModal()">✕</button>
+      </div>
+      <div style="font-size:11px; color:var(--lbl3); margin-top:8px">Yeni parolayı yazıp <b>Ayarla</b>'ya basın (en az 6 karakter). Mevcut parola sorulmaz.</div>
+      <div id="admin-users-list" class="admin-users-list" style="margin-top:10px"></div>
+      <div id="admin-users-error" style="color:var(--red); font-size:11px; text-align:center; display:none; margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- PROJE AÇMA MODALI -->
+  <div id="proj-modal" role="dialog" aria-modal="true" aria-label="Proje" onclick="if(event.target===this)Project.closeModal()">
+    <div class="proj-dlg">
+      <div class="proj-dlg-hd">
+        <span>Proje Aç</span>
+        <button class="shclose" onclick="Project.closeModal()">✕</button>
+      </div>
+
+      <!-- Sekme seçici -->
+      <div class="proj-tabs">
+        <button class="proj-tab active" id="ptab-cloud" onclick="switchProjTab('cloud')">Bulut</button>
+        <button class="proj-tab" id="ptab-local" onclick="switchProjTab('local')">Lokal</button>
+        <button class="proj-tab" id="ptab-server" onclick="switchProjTab('server')">Sunucu</button>
+      </div>
+
+      <!-- BULUT SEKME -->
+      <div class="proj-panel active" id="pp-cloud">
+        <div class="proj-info">
+          Bulut hesabınızdaki projeler aşağıda listelenir.<br>
+          Seçtiğiniz proje anlık olarak veritabanına kaydedilir.
+        </div>
+        <div class="proj-browser">
+          <div id="cloud-proj-list" class="proj-browser-list">
+            <div class="pbitem" style="color:var(--lbl4)">Projeler yükleniyor...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOKAL SEKME -->
+      <div class="proj-panel" id="pp-local">
+        <div class="proj-info">
+          Bir klasör seçin — içindeki görseller yüklenir,<br>
+          <code>project.json</code> varsa etiketler ve annotasyonlar geri yüklenir.
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btnp" style="flex:1" onclick="Project.closeModal();Project.openLocalFolder()">
+            Klasör Seç
+          </button>
+        </div>
+        <div class="proj-info" style="margin-top:10px;color:var(--lbl4)">
+          Not: Chrome veya Edge gereklidir (FileSystem Access API).
+        </div>
+      </div>
+
+      <!-- SUNUCU SEKME: projeler (yazılabilir kök) + veri gezgini (salt okunur kök) -->
+      <div class="proj-panel" id="pp-server">
+        <div class="proj-info" id="proj-server-status">
+          Sunucu bağlantısı kontrol ediliyor…
+        </div>
+
+        <div class="proj-sec-title">Sunucudaki projeler
+          <button class="ai-btn sec" style="font-size:10px;padding:1px 6px;margin-left:auto" onclick="Project.listServerProjects()">Yenile</button>
+        </div>
+        <div class="proj-browser">
+          <div id="proj-server-list" class="proj-browser-list">
+            <div class="pbitem" style="color:var(--lbl4)">Sunucuya bağlanın…</div>
+          </div>
+        </div>
+
+        <div class="proj-sec-title" style="margin-top:10px">Veri klasöründen yeni proje
+          <span class="proj-ro" title="Sunucudaki veriler değiştirilemez; etiketler proje klasörüne kaydedilir">salt okunur</span>
+        </div>
+        <div class="proj-browser">
+          <div class="proj-browser-toolbar">
+            <span id="proj-browser-path"
+              style="font-size:11px;color:var(--lbl3);font-family:var(--mono);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+            <button class="ai-btn sec" style="font-size:11px" onclick="Project.browseServer('')">Ana Dizin</button>
+          </div>
+          <div id="proj-browser-content" class="proj-browser-list">
+            <div class="pbitem" style="color:var(--lbl4)">Sunucuya bağlanın…</div>
+          </div>
+        </div>
+
+        <button id="proj-browser-select" class="btnp" style="width:100%;margin-top:8px" disabled
+          onclick="Project._openFromBrowser()">Bu Klasörden Proje Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOSYA GİRDİLERİ — sadece onchange, addEventListener kullanilmayacak -->
+  <input type="file" id="fi-f" accept="image/*,video/*,application/json,.json,.txt" multiple
+    onchange="hFiles(this.files); this.value=''">
+  <input type="file" id="fi-d" webkitdirectory multiple onchange="hFiles(this.files); this.value=''">
+  <input type="file" id="fi-yolo" accept=".pt,.pth" onchange="AI.loadYoloModel(this.files[0]); this.value=''">
+  <input type="file" id="fi-cls" accept=".pt,.pth" onchange="AI.loadClsModel(this.files[0]); this.value=''">
+  <input type="file" id="fi-seg" accept=".pt,.pth" onchange="AI.loadSegModel(this.files[0]); this.value=''">
+
+  <!-- KLAVYE KISAYOLLARI -->
+  <div id="shortcuts" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="shdlg">
+      <h2>Klavye Kısayolları
+        <button class="shclose" onclick="document.getElementById('shortcuts').classList.remove('open')">x</button>
+      </h2>
+      <div class="shgrid">
+        <div class="shhead">Araçlar</div>
+        <div class="shrow"><span>Seç</span><kbd>V</kbd></div>
+        <div class="shrow"><span>Poligon</span><kbd>P</kbd></div>
+        <div class="shrow"><span>Dikdörtgen</span><kbd>R</kbd></div>
+        <div class="shrow"><span>Daire</span><kbd>C</kbd></div>
+        <div class="shrow"><span>Çizgi</span><kbd>L</kbd></div>
+        <div class="shrow"><span>Nokta</span><kbd>.</kbd></div>
+        <div class="shhead">Genel</div>
+        <div class="shrow"><span>Geri Al</span><kbd>Ctrl+Z</kbd></div>
+        <div class="shrow"><span>İleri Al</span><kbd>Ctrl+Shift+Z</kbd></div>
+        <div class="shrow"><span>Kaydet</span><kbd>Ctrl+S</kbd></div>
+        <div class="shrow"><span>Etiketi Düzenle</span><kbd>E</kbd></div>
+        <div class="shrow"><span>Sil</span><kbd>Del</kbd></div>
+        <div class="shrow"><span>İptal / Seçimi Kaldır</span><kbd>Esc</kbd></div>
+        <div class="shrow"><span>Sığdır</span><kbd>F</kbd></div>
+        <div class="shrow"><span>Önceki / Sonraki</span><kbd>A / D</kbd></div>
+        <div class="shrow"><span>Proje Aç</span><kbd>Ctrl+Shift+P</kbd></div>
+        <div class="shrow"><span>Projeyi Yenile</span><kbd>Ctrl+Shift+R</kbd></div>
+        <div class="shrow"><span>Projeyi Kaydet</span><kbd>Ctrl+S</kbd></div>
+        <div class="shrow"><span>Oynat / Durdur</span><kbd>Space</kbd></div>
+        <div class="shrow"><span>Kaydırma (pan)</span><kbd>Alt + surukle</kbd></div>
+        <div class="shrow"><span>Yakınlaştır</span><kbd>Tekerlekler</kbd></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!--
+  Modül yükleme sırası önemlidir:
+  1. state      — global durum (S) ve renk yardımcıları
+  2. canvas     — DOM referansları ve koordinat dönüşümleri
+  3. geometry   — hit-test ve geometrik hesaplamalar
+  4. renderer   — çizim ve render döngüsü
+  5. shapes     — şekil CRUD, geçmiş (undo), kopyalama
+  6. tools      — araç seçimi, çizim akışı, etiket popover, zoom
+  7. files      — dosya yükleme, listeleme, kaydetme, dışa aktarma
+  8. ui         — panel güncellemeleri, menü, toast, tema
+  9. events     — fare, tekerlek, klavye ve bağlam menüsü olayları
+  10. ai        — YOLO, takip, sınıflandırıcı, segmentasyon, CASA
+  11. main      — başlatma (init)
+-->
+  <script src="js/state.js?v=24"></script>
+  <script src="js/canvas.js?v=20"></script>
+  <script src="js/geometry.js?v=20"></script>
+  <script src="js/renderer.js?v=27"></script>
+  <script src="js/shapes.js?v=21"></script>
+  <script src="js/tools.js?v=25"></script>
+  <script src="js/files.js?v=37"></script>
+  <script src="js/ui.js?v=26"></script>
+  <script src="js/events.js?v=23"></script>
+  <script src="js/server.js?v=37"></script>
+  <script src="js/ai.js?v=57"></script>
+  <script src="js/morph_report.js?v=4"></script>
+  <script src="js/seg_report.js?v=1"></script>
+  <script src="js/det_report.js?v=1"></script>
+  <script src="js/report_export.js?v=1"></script>
+  <script src="js/analysis.js?v=6"></script>
+  <script src="js/player.js?v=23"></script>
+  <script src="js/auth.js?v=28"></script>
+  <script src="js/project.js?v=25"></script>
+  <script src="js/features.js?v=27"></script>
+  <script src="js/main.js?v=24"></script>
+
+  <!-- Sol/sağ paneli kenarından sürükleyerek genişlet/daralt (çift tık: sıfırla) -->
+  <script>
+  (function initPanelResizers() {
+    function setup(rzId, panelId, side, min, max, key) {
+      var rz = document.getElementById(rzId), panel = document.getElementById(panelId);
+      if (!rz || !panel) return;
+      // Kayıtlı genişliği geri yükle
+      try { var s = parseInt(localStorage.getItem(key)); if (s >= min && s <= max) panel.style.width = s + 'px'; } catch (e) {}
+      var startX = 0, startW = 0;
+      function move(e) {
+        var dx = e.clientX - startX;
+        var w = side === 'left' ? startW + dx : startW - dx;
+        w = Math.max(min, Math.min(max, w));
+        panel.style.width = w + 'px';
+        if (typeof rszC === 'function') rszC();   // kanvası yeni boyuta uydur
+      }
+      function up() {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        rz.classList.remove('dragging');
+        document.body.classList.remove('col-resizing');
+        try { localStorage.setItem(key, parseInt(panel.style.width)); } catch (e) {}
+        if (typeof rszC === 'function') rszC();
+      }
+      rz.addEventListener('mousedown', function (e) {
+        startX = e.clientX;
+        startW = panel.getBoundingClientRect().width;
+        rz.classList.add('dragging');
+        document.body.classList.add('col-resizing');
+        document.addEventListener('mousemove', move);
+        document.addEventListener('mouseup', up);
+        e.preventDefault();
+      });
+      // Çift tık → varsayılan genişliğe sıfırla
+      rz.addEventListener('dblclick', function () {
+        panel.style.width = '';
+        try { localStorage.removeItem(key); } catch (e) {}
+        if (typeof rszC === 'function') rszC();
+      });
+    }
+    setup('resize-left', 'sl', 'left', 150, 520, 'lm-w-sl');
+    setup('resize-right', 'sr', 'right', 170, 560, 'lm-w-sr');
+  })();
+  </script>
+</body>
+
+</html>
