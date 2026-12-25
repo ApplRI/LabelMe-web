@@ -1,0 +1,29 @@
+# Gizli bilgiler
+.env
+*.env
+!.env.example
+
+# Veritabanı ve kullanıcı verisi
+*.db
+*.db-journal
+*.db-wal
+data/
+uploads/
+/projects/
+
+# Model ağırlıkları (büyük ikili dosyalar)
+*.pt
+*.pth
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+
+# Log, yedek, sistem dosyaları
+*.log
+*.bak*
+_backup_*/
+.DS_Store
