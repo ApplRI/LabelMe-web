@@ -1,0 +1,42 @@
+# LabelMe-Web — taşınabilir yerel çalıştırma (her sistemde aynı şekilde çalışır).
+#
+#   İlk sefer :  docker compose up --build      → image'ı kurar (torch+modeller, birkaç dk)
+#   Sonraki   :  docker compose up              → hazır image'ı başlatır
+#   Arka plan :  docker compose up -d            → terminali bloklamaz
+#   Durdurma  :  Ctrl+C   (veya:  docker compose down)  → veriler korunur
+#
+#   Aç:  http://localhost:8000     (giriş bilgileri: README.md)
+#
+# Model ağırlıkları repoda yoktur: .pt/.pth dosyalarını derlemeden önce Models/ klasörüne koyun; image içine
+# kopyalanır. Üretim için: LABELME_ENV=production LABELME_JWT_SECRET=... ver.
+services:
+  labelme:
+    build: .
+    image: labelme-web:local
+    container_name: labelme-web
+    ports:
+      - "8000:8000"
+    environment:
+      # development → sıfır-konfig çalışır (güçlü JWT secret zorunlu değil, yalnız uyarı verir).
+      # Üretim için:  LABELME_ENV=production LABELME_JWT_SECRET=$(openssl rand -hex 32) docker compose up
+      LABELME_ENV: "${LABELME_ENV:-development}"
+      LABELME_JWT_SECRET: "${LABELME_JWT_SECRET:-labelme_web_secret_key_super_secret}"
+      LABELME_ADMIN_PASSWORD: "${LABELME_ADMIN_PASSWORD:-dev-admin-pass}"
+      LABELME_USER_PASSWORD: "${LABELME_USER_PASSWORD:-dev-user-pass}"
+      LABELME_MODEL_DIR: "/app/Models"
+      # SQLite veritabanı kalıcı named volume'da (/app/data); host'ta dosya hazırlamaya gerek yok.
+      DATABASE_URL: "sqlite:////app/data/labelme_data.db"
+      # AI inference CPU-yoğun; her worker modelleri ayrı yükler → yerelde 1 yeterli.
+      UVICORN_WORKERS: "${UVICORN_WORKERS:-1}"
+    volumes:
+      - labelme-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+volumes:
+  labelme-data:

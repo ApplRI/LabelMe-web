@@ -1,0 +1,21 @@
+# Image'a girmemesi gerekenler. Models/ bilerek hariç tutulmadı: ağırlıklar image'a kopyalanır.
+.git
+.gitignore
+.dockerignore
+.env
+*.db
+*.db-journal
+*.db-wal
+data/
+uploads/
+projects/
+tests/
+*.log
+*.md
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store
+Dockerfile
+docker-compose*.yml
