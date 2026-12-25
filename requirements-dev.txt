@@ -1,0 +1,6 @@
+# Test/geliştirme bağımlılıkları (runtime requirements.txt'ten ayrı).
+#   kurulum:  pip install -r requirements-dev.txt
+-r requirements.txt
+pytest>=8.0
+httpx>=0.27          # fastapi.testclient.TestClient için
+pytest-cov>=5.0      # kapsam raporu:  pytest --cov

@@ -1,0 +1,18 @@
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+numpy
+pillow
+python-jose[cryptography]
+bcrypt               # auth.py + seed_users.py doğrudan kullanır (passlib kaldırıldı → sürüm pini gereksiz)
+sqlalchemy
+ultralytics  # YOLO + .track() (BoT-SORT) — kimlik korumalı takip (masaüstü paritesi)
+lapx         # ByteTrack/BoT-SORT lineer atama (import lap). Önceden-derlenmiş wheel —
+             # python:slim'de derleyici olmadığından ultralytics'in runtime 'lap' auto-install'i
+             # başarısız oluyordu → /api/track 500. Build'de kurulu gelsin diye eklendi.
+dill         # Bazı .pt checkpoint'leri (ör. Motility_Model.pt) dill ile pickle'lanmış;
+             # torch.load yüklerken 'dill' modülü kurulu olmalı (yoksa /api/track 500).
+opencv-python-headless
+torch
+torchvision
