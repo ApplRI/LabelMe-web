@@ -1,0 +1,21 @@
+# Sperm takibi için DÜŞÜK-EŞİKLİ ByteTrack tracker yapılandırması.
+# ----------------------------------------------------------------
+# Spermlerin çoğu düşük güvenle tespit edilir (conf ~0.1-0.4). Ultralytics'in
+# varsayılan tracker eşikleri (BoT-SORT/ByteTrack new_track_thresh=0.6) bu düşük
+# güvenli kutuların YENİ İZ açmasını engelliyordu → 53 tespit edilen sperm yalnız
+# ~2 yörüngeye düşüyordu ("1 nesne, 12 kare" şikayetinin kökü).
+#
+# Burada yeni-iz/yüksek-eşik çok düşük tutulur → her tespit edilen sperm iz açabilir,
+# yani İZ SAYISI ≈ TESPİT SAYISI olur. Asıl tespit eşiği (kaç sperm) artık conf
+# slider'ından (run_track'e geçen conf) kontrol edilir.
+#
+# Not: supervision'ın eski standalone ByteTrack'inin track_activation_threshold=0.25
+# davranışına benzer (masaüstü öncesi "çalışan" sürüm). BoT-SORT yerine ByteTrack:
+# GMC/ReID yok → hücresel mikroskop görüntüsünde daha hızlı ve stabil.
+tracker_type: bytetrack
+track_high_thresh: 0.05      # ilk eşleştirme eşiği (düşük → çok kutu eşleşir)
+track_low_thresh: 0.02       # ikinci eşleştirme alt sınırı
+new_track_thresh: 0.05       # YENİ iz açma eşiği (düşük → her sperm iz açar)
+track_buffer: 30             # kayıp izin kaç kare tutulacağı
+match_thresh: 0.85           # IoU eşleştirme eşiği
+fuse_score: True
